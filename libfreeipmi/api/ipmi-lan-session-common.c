@@ -814,6 +814,10 @@ _api_lan_cmd_wrapper_verify_packet (ipmi_ctx_t ctx,
        * in the activate session stage and the appropriate authcode. So
        * here is our second session-authcode check attempt under these
        * circumstances.
+       *
+       * The retry must use the activate session authentication type,
+       * not the per-message 'authentication_type' (which is NONE here
+       * and just failed above).
        */
 
       if ((internal_workaround_flags & IPMI_INTERNAL_WORKAROUND_FLAGS_CHECK_UNEXPECTED_AUTHCODE)
@@ -823,7 +827,7 @@ _api_lan_cmd_wrapper_verify_packet (ipmi_ctx_t ctx,
                                                                  ctx->io.outofband.rs.obj_lan_msg_hdr,
                                                                  obj_cmd_rs,
                                                                  ctx->io.outofband.rs.obj_lan_msg_trlr,
-                                                                 authentication_type,
+                                                                 ctx->io.outofband.authentication_type,
                                                                  password,
                                                                  password_len)) < 0)
             {

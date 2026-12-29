@@ -1,5 +1,15 @@
 2026-12-29 Albert Chu <chu11@llnl.gov>
 
+	* libfreeipmi/api/ipmi-lan-session-common.c
+	(_api_lan_cmd_wrapper_verify_packet): Pass
+	ctx->io.outofband.authentication_type, not the per-message
+	authentication_type (NONE), to the second authentication code
+	check of the check_unexpected_authcode workaround.  Since a 2009
+	refactor the retry repeated the failed check verbatim, so the
+	workaround did nothing.
+
+2026-12-29 Albert Chu <chu11@llnl.gov>
+
 	* ipmi-config/ipmi-config-category-sensors-threshold-section.c
 	(_parse_threshold_value): New helper that rejects empty input,
 	trailing garbage, nan and inf.
