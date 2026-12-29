@@ -1,5 +1,16 @@
 2026-12-29 Albert Chu <chu11@llnl.gov>
 
+	* ipmi-config/ipmi-config.c (_ipmi_config): When committing to
+	multiple hosts, reject IP_Address and MAC_Address in every
+	Lan_Conf and Lan_Conf_Channel_X section, and IPv6_Static_Address
+	and IPv6_Static_Address_X in every Lan6_Conf and
+	Lan6_Conf_Channel_X section.  Previously only the base Lan_Conf
+	section was checked, so e.g. -h node[1-100] --commit -e
+	Lan_Conf_Channel_1:IP_Address=10.0.0.5 programmed one static IP
+	into every BMC.
+
+2026-12-29 Albert Chu <chu11@llnl.gov>
+
 	* ipmiseld/ipmiseld-cache.c (ipmiseld_sdr_cache_create_and_load):
 	Only delete the SDR cache on the error path when it was found
 	invalid or out of date.  Previously any ipmi_sdr_cache_open()

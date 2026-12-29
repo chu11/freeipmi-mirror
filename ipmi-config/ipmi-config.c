@@ -387,30 +387,58 @@ _ipmi_config (pstdout_state_t pstate,
       /* Special case: IP addresses and MAC addresses cannot be configured
        * in parallel.  Reject input if user attempts to configure the same
        * IP or MAC on multiple hosts.
+       *
+       * Check every LAN section, not just the base "Lan_Conf", since
+       * BMCs with multiple LAN channels also have Lan_Conf_Channel_X
+       * (and Lan6_Conf/Lan6_Conf_Channel_X) sections.
        */
       if (prog_data->args->action == IPMI_CONFIG_ACTION_COMMIT
           && prog_data->hosts_count > 1)
         {
           struct ipmi_config_section *section;
+          struct ipmi_config_keyvalue *kv;
 
-          if ((section = ipmi_config_find_section (&state_data, "Lan_Conf")))
+          for (section = state_data.sections; section; section = section->next)
             {
-              if (ipmi_config_find_keyvalue (section,
-                                             "IP_Address"))
-                {
-                  pstdout_fprintf (pstate,
-                                   stderr,
-                                   "Cannot configure Lan_Conf:IP_Address on multiple hosts\n");
-                  goto cleanup;
-                }
+              const char *sname = section->section_name;
+              int is_lan, is_lan6;
 
-              if (ipmi_config_find_keyvalue (section,
-                                             "MAC_Address"))
+              is_lan = (!strcasecmp (sname, "Lan_Conf")
+                        || !strncasecmp (sname, "Lan_Conf_Channel_", strlen ("Lan_Conf_Channel_")));
+              is_lan6 = (!strcasecmp (sname, "Lan6_Conf")
+                         || !strncasecmp (sname, "Lan6_Conf_Channel_", strlen ("Lan6_Conf_Channel_")));
+
+              if (!is_lan && !is_lan6)
+                continue;
+
+              for (kv = section->keyvalues; kv; kv = kv->next)
                 {
-                  pstdout_fprintf (pstate,
-                                   stderr,
-                                   "Cannot configure Lan_Conf:MAC_Address on multiple hosts\n");
-                  goto cleanup;
+                  const char *kname = kv->key->key_name;
+                  int is_address = 0;
+
+                  if (is_lan
+                      && (!strcasecmp (kname, "IP_Address")
+                          || !strcasecmp (kname, "MAC_Address")))
+                    is_address = 1;
+
+                  /* IPv6_Static_Address and IPv6_Static_Address_N, but
+                   * not IPv6_Static_Address_Source_N, etc.
+                   */
+                  if (is_lan6
+                      && (!strcasecmp (kname, "IPv6_Static_Address")
+                          || (!strncasecmp (kname, "IPv6_Static_Address_", strlen ("IPv6_Static_Address_"))
+                              && isdigit ((unsigned char)kname[strlen ("IPv6_Static_Address_")]))))
+                    is_address = 1;
+
+                  if (is_address)
+                    {
+                      pstdout_fprintf (pstate,
+                                       stderr,
+                                       "Cannot configure %s:%s on multiple hosts\n",
+                                       sname,
+                                       kname);
+                      goto cleanup;
+                    }
                 }
             }
         }
