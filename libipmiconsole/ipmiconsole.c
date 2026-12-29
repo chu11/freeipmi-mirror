@@ -777,12 +777,17 @@ ipmiconsole_engine_init (unsigned int thread_count, unsigned int debug_flags)
   if (!thread_count)
     thread_count = IPMICONSOLE_THREAD_COUNT_DEFAULT;
 
+  /* Check this before touching any state.  If the engine is already
+   * running, a repeat call is a no-op; it must not change the debug
+   * setup, and a failure here must not reach the cleanup path below,
+   * which would tear down the engine and all of its SOL sessions.
+   */
+  if (ipmiconsole_engine_is_setup ())
+    return (0);
+
   /* Note: Must be called first before anything else for debugging purposes */
   if (ipmiconsole_debug_setup (debug_flags) < 0)
     goto cleanup;
-
-  if (ipmiconsole_engine_is_setup ())
-    return (0);
 
   if (ipmiconsole_engine_setup (thread_count) < 0)
     goto cleanup;

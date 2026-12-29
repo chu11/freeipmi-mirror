@@ -1,5 +1,14 @@
 2026-12-29 Albert Chu <chu11@llnl.gov>
 
+	* libipmiconsole/ipmiconsole.c (ipmiconsole_engine_init): Check
+	ipmiconsole_engine_is_setup() before ipmiconsole_debug_setup().
+	A repeat call with IPMICONSOLE_DEBUG_FILE failed to re-open the
+	per-pid debug file (O_EXCL) and the cleanup path then tore down
+	the already running engine and all of its SOL sessions; without
+	DEBUG_FILE it silently replaced the global debug flags.
+
+2026-12-29 Albert Chu <chu11@llnl.gov>
+
 	* libfreeipmi/api/ipmi-lan-session-common.c
 	(_api_lan_cmd_wrapper_verify_packet): Pass
 	ctx->io.outofband.authentication_type, not the per-message
