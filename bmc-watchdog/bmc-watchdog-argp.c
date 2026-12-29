@@ -504,7 +504,11 @@ cmdline_parse (int key, char *arg, struct argp_state *state)
           fprintf (stderr, "invalid reset period\n");
           exit (EXIT_FAILURE);
         }
-      if (tmp < IPMI_BMC_WATCHDOG_TIMER_INITIAL_COUNTDOWN_MIN_SECONDS
+      /* A reset period of 0 would make the daemon issue Get/Reset
+       * Watchdog Timer back to back without sleeping, so require at
+       * least 1 second.
+       */
+      if (tmp < 1
           || tmp > IPMI_BMC_WATCHDOG_TIMER_INITIAL_COUNTDOWN_MAX_SECONDS)
         {
           fprintf (stderr, "reset period out of range\n");

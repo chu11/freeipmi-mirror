@@ -282,8 +282,8 @@ of 0 will not suspend ARP responses.  If this option is not specified,
 ARP responses will not be suspended.
 .TP
 \fB\-e\fR \fISECONDS\fR, \fB\-\-reset\-period\fR=\fISECONDS\fR
-Time interval to wait before resetting timer.  The default is 60
-seconds.
+Time interval to wait before resetting timer.  Must be at least 1
+second.  The default is 60 seconds.
 .SH "ERRORS"
 In daemon mode, errors are logged to syslog unless
 \fB\-\-no\-logging\fR is specified, and are also written to standard

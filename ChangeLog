@@ -1,5 +1,16 @@
 2026-12-29 Albert Chu <chu11@llnl.gov>
 
+	* bmc-watchdog/bmc-watchdog-argp.c (cmdline_parse): Require
+	--reset-period to be at least 1 second.  A reset period of 0
+	made the daemon issue Get/Reset Watchdog Timer back to back
+	without sleeping, and with the ignorestateflag workaround the
+	two identical countdown readings made the daemon exit with
+	"timer is stopped" while the watchdog was still running.
+
+	* man/bmc-watchdog.8.pre.in: Document the minimum.
+
+2026-12-29 Albert Chu <chu11@llnl.gov>
+
 	* ipmi-config/ipmi-config.c (_ipmi_config): When committing to
 	multiple hosts, reject IP_Address and MAC_Address in every
 	Lan_Conf and Lan_Conf_Channel_X section, and IPv6_Static_Address
