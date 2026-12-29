@@ -1,4 +1,4 @@
-FreeIPMI 1.7.1 - XX/XX/XX
+FreeIPMI 1.7.1 - 12/30/26
 -------------------------
 
 In 2020 the IPMI standard was frozen.  So a decision was made to try
@@ -60,6 +60,192 @@ potential to break against existing builds or scripts or configs that
 relied on previous expected output.
 
 See NEWS.errata for details
+
+FreeIPMI 1.6.20 - 10/05/26
+--------------------------
+o The format specifier %h was used for two different format fields.
+  Use %H as target host specifier.
+o Fix minor output errors in Intel Node Manager DIMMs and Windmill
+  device IDs.
+o Fix ipmi-oem command line parsing bugs.
+o In ipmi-oem, fix error in with wistron get/set-ipv6-trap-settings.
+o In ipmi-oem, fix output error in dell get-system-info cmc-info.
+o In libipmidetect fix potential hostname sscanf bound overflow.
+o In ipmi-oem fujitsu get-sel-entry-long-text, fix potential memory
+  buffer overflow.
+o Fix ipmiconsole workaround flag parsing issues.
+o Fix minor libfreeipmi corner cases (e.g. parameter input corner cases).
+o Fix minor SEL output corner cases in several OEM vendors.
+o Fix libfreeipmi macro inconsistencies / errors.
+o Minor documentation fixes.
+
+FreeIPMI 1.6.19 - 08/27/26
+--------------------------
+o Fix minor groff warnings in manpages.
+o Fix portability of building manpages.
+o Fix minor bugs found by code analysis:
+  - bmc-watchdog: Fix bug with --arp-response command line parsing.
+  - ipmi/rmcpping: Fix bug with finding an IPv6 interface.
+  - ipmidetect: fix bug in which hostname configs not used properly
+  - ipmi-oem intelnm: fix parsing of hours/minutes error
+  - ipmi-oem: Correct Dell CMC IPv6 autoconfiguration output.
+  - ipmi-oem: Correct Dell iDRAC web server control output.
+  - libipmidetect: Isolate partial results between fallback servers.
+  - libipmidetect: Honor caller-provided hostnames over configured defaults.
+  - common: Preserve stream state when finishing buffered output.
+  - common: Fix buffer-output configuration parse issue.
+  - common: Parse UTC offset configuration as an integer.
+  - ipmiconsole: Monitor both console descriptors.
+  - ipmiconsole: Check valid payload instance range correctly.
+  - ipmi-sel: Honor post-clear after full tail output.
+  - ipmi-fru: Report DIMM capacities in megabytes.
+  - ipmi-chassis: Apply the Power-On Hours scale correctly.
+  - libipmimonitoring: fix mem-leak on SEL iterator
+  - libipmimonitoring: allow cipher suite 0 in configs
+  - libipmimonitoring: report NO_SEL_RECORDS instead of
+    NO_SENSOR_READINGS cut and paste errors in some functions.
+o Fix potential stack overflows found by code analysis in ipmi-oem
+  dell get-system-info command (specifically idrac-info, cmc-info,
+  cmc-ipv6-info subcommands) and ipmi-oem fujitsu get-sel-entry-long-text.
+o Fix potential stack overflow in libfreeipmi also related to Fujitsu
+  long SEL entries.
+
+FreeIPMI 1.6.18 - 06/02/26
+--------------------------
+o Support new "altbridging" workaround in ipmi-sensors.
+o Fix exploitable buffer overflows in the following ipmi-oem commands:
+  - ipmi-oem dell get-active-directory-config
+  - ipmi-oem fujitsu get-sel-entry-long-text
+
+FreeIPMI 1.6.17 - 03/23/26
+--------------------------
+o Fix exploitable buffer overflows in the following ipmi-oem commands:
+  - ipmi-oem dell get-last-post-code
+  - ipmi-oem supermicro extra-firmware-info
+  - ipmi-oem wistron read-proprietary-string
+o Support --proxy in ipmiconsole.
+o Fix mem-leak within libfreeipmi locate api.
+
+FreeIPMI 1.6.16 - 09/15/25
+--------------------------
+o Fix potential sensor reading miscalculation on systems where a char
+  is defined as unsigned (such as ARM) vs signed (such as x86).
+o Fix gcc15 compilation errors.
+
+FreeIPMI 1.6.15 - 01/15/25
+--------------------------
+o In ipmi-config, fix incorrect output of
+  IPv6_Dynamic_Address_Source_Type.
+o In ipmi-oem, increase precision of Dell cumulative energy output.
+o Do not advertise options that are only available when special debugging
+  is compiled into FreeIPMI.
+o Fix build errors with implicit-function-declaration.
+o libfreeipmi: remove unnecessary / duplicate parameter checks.
+o Fix gcc 14.x build failures.
+o Minor documentation updates.
+
+FreeIPMI 1.6.14 - 01/27/24
+--------------------------
+o Fix build issue common to non-x86 systems.
+
+FreeIPMI 1.6.13 - 01/26/24
+--------------------------
+o Fix build issues on systems where inb/outb are declared with inline
+  assembly.
+o Add additional sensor/event interpretations.
+
+FreeIPMI 1.6.12 - 11/19/23
+--------------------------
+o Use poll() over select() to avoid fd limit in openipmi driver.
+o Fix potential portability problems on systems without cbrt().
+o Minor documentation updates.
+
+FreeIPMI 1.6.11 - 06/07/23
+--------------------------
+o Fix double free corner case in ipmiseld.
+o Support ISO 8601 date inputs to date range options in ipmi-sel.
+o Support Xilinx OEM FRU records.
+o Fix corner case in libipmimonitoring, support sensor if units is
+  "RPM per minute", but just return "RPM" as the units.
+o Fix portability compilation on cygwin.
+o Fix typo in fiid template field that could lead to packet
+  interpretation errors.
+
+FreeIPMI 1.6.10 - 08/30/22
+--------------------------
+o Support IPv6 Lan configuration in ipmi-config.  IPv6 configuration
+  is supported in the new Lan6_Conf section.
+o Fix static compilation issues by renaming a number of internal
+  functions.
+o Misc documentation corrections.
+
+FreeIPMI 1.6.9 - 01/19/22
+-------------------------
+o Support --with-systemconfigdir build option.
+o Fix build issue on musl where putmsg/getmsg are not available.
+o Fix build issue when inb/outb are not available on some systems.
+o Fix static build issues with gcrypt.
+o Add conserver documentation in faq.
+o Minor documentation updates.
+
+FreeIPMI 1.6.8 - 05/19/21
+-------------------------
+o Fix incorrect sensor read corner case on BMCs that use non-default
+  LUNs (LP#1926299).
+o Remove hard coded paths from system config files (i.e. mostly files
+  in /etc).  Have paths updated based on options to configure.
+
+FreeIPMI 1.6.7 - 02/12/21
+-------------------------
+o Do not require IPMI access when running ipmi-fru with the --fru-file
+  option.
+o Fix default permissions of various config and system files.
+o Minor documentation updates.
+
+FreeIPMI 1.6.6 - 09/04/20
+-------------------------
+o In libfreeipmi, fix segfault in SPMI parsing leading to immediate
+  failures on some hardware across all tools.
+
+FreeIPMI 1.6.5 - 05/21/20
+-------------------------
+o Add FRU parsing workaround for Fujitsu Primergy RX1330, in which a
+  CEh is used to indicate that no FRU data is available.
+o Misc minor fixes.
+
+FreeIPMI 1.6.4 - 08/23/19
+-------------------------
+o In libfreeipmi, add additional workarounds for packets that are
+  re-ordered during sensor bridging.
+o In libfreeipmi, add additional sensor / event interpretations.
+o In libfreeipmi, fix error return value on bridging requests.
+o Add workaround in ipmi-sel for QuantaPlex T42D-2U motherboard, which
+  lists a SDR record that makes no sense.
+o Add workaround for Dell Poweredge FC830, which have an error when
+  reading the last SDR record on a motherboard.
+o Support Supermicro X10 OEM dimm events.
+
+FreeIPMI 1.6.3 - 01/23/19
+-------------------------
+o In ipmi-locate, support parsing SPMI tables exported via sysfs.
+o Support Intel S2600GZ OEM sensor and SEL events.
+o Support Intel S2600WP OEM sensor and SEL events.
+o Support Gigabyte MG20-OP0-ZB OEM SEL events.
+o Fix DISCRETE_READING workaround in libipmimonitoring.
+o In libfreeipmi, add workaround for packets that are re-ordered
+  during sensor bridging.
+o Minor bug fixes.
+o Various documentation updates/fixes.
+
+FreeIPMI 1.6.2 - 05/03/18
+-------------------------
+o Fix error in bridging where bridged requests were sent to the wrong
+  LUN.
+o Fix command parsing bugs in legacy ipmi-config scripts
+  (i.e. bmc-config, ipmi-pef-config, etc.)
+o Do not output full path of daemons in syslog, output only the daemon
+  name (i.e. output "ipmidetected" instead of "/usr/sbin/ipmidetectd").
+o Update channel range from 0-7 to 0-11, per errata IPMI update.
 
 FreeIPMI 1.6.1 - 02/02/18
 -------------------------
