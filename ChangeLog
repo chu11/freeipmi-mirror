@@ -1,5 +1,22 @@
 2026-12-29 Albert Chu <chu11@llnl.gov>
 
+	* ipmiseld/ipmiseld-cache.c (ipmiseld_sdr_cache_create_and_load):
+	Only delete the SDR cache on the error path when it was found
+	invalid or out of date.  Previously any ipmi_sdr_cache_open()
+	failure, e.g. an IPMI timeout or BMC busy reply while validating
+	the cache against the BMC, deleted a good cache and forced a full
+	SDR re-download on the next poll.
+
+	* libipmimonitoring/ipmi_monitoring_sdr_cache.c
+	(ipmi_monitoring_sdr_cache_load): Likewise, and no longer delete
+	the cache on permission or filesystem errors.
+	(_ipmi_monitoring_sdr_cache_open_error_convert): New helper.  Map
+	IPMI and system errors from ipmi_sdr_cache_open() to the
+	corresponding ipmimonitoring errnum (e.g. IPMI_ERROR, BMC_BUSY)
+	instead of IPMI_MONITORING_ERR_INTERNAL_ERROR.
+
+2026-12-29 Albert Chu <chu11@llnl.gov>
+
 	* libipmiconsole/ipmiconsole.c (ipmiconsole_engine_init): Check
 	ipmiconsole_engine_is_setup() before ipmiconsole_debug_setup().
 	A repeat call with IPMICONSOLE_DEBUG_FILE failed to re-open the

@@ -270,12 +270,31 @@ _ipmi_monitoring_sdr_cache_delete (ipmi_monitoring_ctx_t c,
   return (0);
 }
 
+/* Convert an ipmi_sdr_cache_open() error not handled explicitly by
+ * the caller into an ipmimonitoring errnum.
+ */
+static void
+_ipmi_monitoring_sdr_cache_open_error_convert (ipmi_monitoring_ctx_t c)
+{
+  assert (c);
+  assert (c->magic == IPMI_MONITORING_MAGIC);
+  assert (c->sdr_ctx);
+
+  if (ipmi_sdr_ctx_errnum (c->sdr_ctx) == IPMI_SDR_ERR_IPMI_ERROR)
+    ipmi_monitoring_ipmi_ctx_error_convert (c);
+  else if (ipmi_sdr_ctx_errnum (c->sdr_ctx) == IPMI_SDR_ERR_SYSTEM_ERROR)
+    c->errnum = IPMI_MONITORING_ERR_SYSTEM_ERROR;
+  else
+    c->errnum = IPMI_MONITORING_ERR_INTERNAL_ERROR;
+}
+
 int
 ipmi_monitoring_sdr_cache_load (ipmi_monitoring_ctx_t c,
                                 const char *hostname,
                                 unsigned int sdr_create_flags)
 {
   char filename[MAXPATHLEN+1];
+  int delete_cache = 0;
 
   assert (c);
   assert (c->magic == IPMI_MONITORING_MAGIC);
@@ -320,7 +339,7 @@ ipmi_monitoring_sdr_cache_load (ipmi_monitoring_ctx_t c,
       else
         {
           IPMI_MONITORING_DEBUG (("ipmi_sdr_cache_open: %s", ipmi_sdr_ctx_errormsg (c->sdr_ctx)));
-          c->errnum = IPMI_MONITORING_ERR_INTERNAL_ERROR;
+          _ipmi_monitoring_sdr_cache_open_error_convert (c);
           goto cleanup;
         }
 
@@ -342,7 +361,10 @@ ipmi_monitoring_sdr_cache_load (ipmi_monitoring_ctx_t c,
           else
             {
               IPMI_MONITORING_DEBUG (("ipmi_sdr_cache_open: %s", ipmi_sdr_ctx_errormsg (c->sdr_ctx)));
-              c->errnum = IPMI_MONITORING_ERR_INTERNAL_ERROR;
+              if (ipmi_sdr_ctx_errnum (c->sdr_ctx) == IPMI_SDR_ERR_CACHE_INVALID
+                  || ipmi_sdr_ctx_errnum (c->sdr_ctx) == IPMI_SDR_ERR_CACHE_OUT_OF_DATE)
+                delete_cache = 1;
+              _ipmi_monitoring_sdr_cache_open_error_convert (c);
               goto cleanup;
             }
         }
@@ -351,7 +373,12 @@ ipmi_monitoring_sdr_cache_load (ipmi_monitoring_ctx_t c,
   return (0);
 
  cleanup:
-  if (strlen (filename))
+  /* Only delete a cache known to be bad.  A transient error (e.g. an
+   * IPMI timeout or BMC busy while validating the cache against the
+   * BMC) or a permission/filesystem error must not throw away a good
+   * cache and force a full SDR re-download.
+   */
+  if (delete_cache && strlen (filename))
     ipmi_sdr_cache_delete (c->sdr_ctx, filename);
   ipmi_sdr_ctx_destroy (c->sdr_ctx);
   c->sdr_ctx = NULL;

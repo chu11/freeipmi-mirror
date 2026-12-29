@@ -133,6 +133,7 @@ ipmiseld_sdr_cache_create_and_load (ipmiseld_host_data_t *host_data)
   char filename[MAXPATHLEN+1];
   char *sdr_cache_dir;
   char *hostname;
+  int delete_cache = 0;
 
   assert (host_data);
   assert (host_data->host_poll);
@@ -241,6 +242,9 @@ ipmiseld_sdr_cache_create_and_load (ipmiseld_host_data_t *host_data)
                                host_data->host_poll->ipmi_ctx,
                                filename) < 0)
         {
+          if (ipmi_sdr_ctx_errnum (host_data->host_poll->sdr_ctx) == IPMI_SDR_ERR_CACHE_INVALID
+              || ipmi_sdr_ctx_errnum (host_data->host_poll->sdr_ctx) == IPMI_SDR_ERR_CACHE_OUT_OF_DATE)
+            delete_cache = 1;
           ipmiseld_err_output (host_data,
                                "ipmi_sdr_cache_open: %s",
                                ipmi_sdr_ctx_errormsg (host_data->host_poll->sdr_ctx));
@@ -251,7 +255,11 @@ ipmiseld_sdr_cache_create_and_load (ipmiseld_host_data_t *host_data)
   return (0);
 
  cleanup:
-  if (strlen (filename))
+  /* Only delete a cache known to be bad.  A transient error (e.g. an
+   * IPMI timeout while validating the cache against the BMC) must not
+   * throw away a good cache and force a full SDR re-download.
+   */
+  if (delete_cache && strlen (filename))
     ipmi_sdr_cache_delete (host_data->host_poll->sdr_ctx, filename);
   ipmi_sdr_ctx_destroy (host_data->host_poll->sdr_ctx);
   host_data->host_poll->sdr_ctx = NULL;
