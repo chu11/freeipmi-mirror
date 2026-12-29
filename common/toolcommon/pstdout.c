@@ -1172,6 +1172,11 @@ _pstdout_func_entry(void *arg)
 
   tdata = (struct pstdout_thread_data *)arg;
 
+  /* Assume failure until pstdout_func runs, so a setup error below
+   * is not reported as success for this host.
+   */
+  tdata->exit_code = EXIT_FAILURE;
+
   if (_pstdout_state_init(&pstate, tdata->hostname) < 0)
     goto cleanup;
 

@@ -1,5 +1,13 @@
 2026-12-29 Albert Chu <chu11@llnl.gov>
 
+	* common/toolcommon/pstdout.c (_pstdout_func_entry): Initialize
+	tdata->exit_code to EXIT_FAILURE before per-thread setup.  If
+	_pstdout_state_init(), the states mutex or list_append() failed,
+	the thread exited before pstdout_func ran, leaving exit_code 0
+	from the tdata memset, so the host was counted as a success.
+
+2026-12-29 Albert Chu <chu11@llnl.gov>
+
 	* ipmipower/ipmipower_argp.c (_ipmipower_args_validate): Reject a
 	session timeout larger than INT_MAX.  It is later stored in an int
 	timeout passed to poll(), where it became negative (an infinite
