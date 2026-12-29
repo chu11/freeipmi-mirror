@@ -27,6 +27,7 @@
 #endif /* STDC_HEADERS */
 #include <assert.h>
 #include <errno.h>
+#include <float.h>
 
 #include "ipmi-config.h"
 #include "ipmi-config-section.h"
@@ -45,6 +46,36 @@
 #define UNRECOGNIZED_SENSOR_TYPE "Unrecognized"
 
 #define IPMI_CONFIG_CATEGORY_SENSORS_UNITS_BUFLEN 1024
+
+/* Parse a threshold/hysteresis value.  Reject empty input, trailing
+ * garbage, and non-finite results (nan, inf), which strtod() otherwise
+ * accepts and which would be encoded to a bogus raw value.
+ */
+static int
+_parse_threshold_value (const char *value, double *conv)
+{
+  char *endptr;
+  double tmp;
+
+  assert (value);
+  assert (conv);
+
+  errno = 0;
+  tmp = strtod (value, &endptr);
+  if (errno
+      || endptr == value
+      || endptr[0] != '\0')
+    return (-1);
+
+  /* nan compares unequal to itself, inf is outside [-DBL_MAX, DBL_MAX] */
+  if (tmp != tmp
+      || tmp > DBL_MAX
+      || tmp < -DBL_MAX)
+    return (-1);
+
+  *conv = tmp;
+  return (0);
+}
 
 static ipmi_config_err_t
 _get_sdr_decoding_data (ipmi_config_state_data_t *state_data,
@@ -169,7 +200,6 @@ _decode_value_raw (ipmi_config_state_data_t *state_data,
   ipmi_config_err_t rv = IPMI_CONFIG_ERR_FATAL_ERROR;
   ipmi_config_err_t ret;
   double threshold_value;
-  char *ptr;
 
   assert (state_data);
   assert (threshold_input);
@@ -187,10 +217,7 @@ _decode_value_raw (ipmi_config_state_data_t *state_data,
       goto cleanup;
     }
 
-  errno = 0;
-  threshold_value = strtod (threshold_input, &ptr);
-  if (errno
-      || ptr[0] != '\0')
+  if (_parse_threshold_value (threshold_input, &threshold_value) < 0)
     {
       pstdout_fprintf (state_data->pstate,
                        stderr,
@@ -906,16 +933,12 @@ threshold_validate (ipmi_config_state_data_t *state_data,
                     const char *value)
 {
   double conv;
-  char *endptr;
 
   assert (section_name);
   assert (key_name);
   assert (value);
 
-  errno = 0;
-  conv = strtod (value, &endptr);
-  if (errno
-      || endptr[0] != '\0')
+  if (_parse_threshold_value (value, &conv) < 0)
     return (IPMI_CONFIG_VALIDATE_INVALID_VALUE);
 
   return (_floating_point_in_range (state_data,
@@ -932,16 +955,12 @@ threshold_validate_positive (ipmi_config_state_data_t *state_data,
                              const char *value)
 {
   double conv;
-  char *endptr;
 
   assert (section_name);
   assert (key_name);
   assert (value);
 
-  errno = 0;
-  conv = strtod (value, &endptr);
-  if (errno
-      || endptr[0] != '\0')
+  if (_parse_threshold_value (value, &conv) < 0)
     return (IPMI_CONFIG_VALIDATE_INVALID_VALUE);
 
   if (conv < 0.0)
@@ -961,7 +980,6 @@ hysteresis_threshold_validate (ipmi_config_state_data_t *state_data,
                                const char *value)
 {
   double conv;
-  char *endptr;
 
   assert (section_name);
   assert (key_name);
@@ -970,10 +988,7 @@ hysteresis_threshold_validate (ipmi_config_state_data_t *state_data,
   if (!strcasecmp (value, "None"))
     return (IPMI_CONFIG_VALIDATE_VALID_VALUE);
 
-  errno = 0;
-  conv = strtod (value, &endptr);
-  if (errno
-      || endptr[0] != '\0')
+  if (_parse_threshold_value (value, &conv) < 0)
     return (IPMI_CONFIG_VALIDATE_INVALID_VALUE);
 
   return (_floating_point_in_range (state_data,
@@ -990,7 +1005,6 @@ hysteresis_threshold_validate_positive (ipmi_config_state_data_t *state_data,
                                         const char *value)
 {
   double conv;
-  char *endptr;
 
   assert (section_name);
   assert (key_name);
@@ -999,10 +1013,7 @@ hysteresis_threshold_validate_positive (ipmi_config_state_data_t *state_data,
   if (!strcasecmp (value, "None"))
     return (IPMI_CONFIG_VALIDATE_VALID_VALUE);
 
-  errno = 0;
-  conv = strtod (value, &endptr);
-  if (errno
-      || endptr[0] != '\0')
+  if (_parse_threshold_value (value, &conv) < 0)
     return (IPMI_CONFIG_VALIDATE_INVALID_VALUE);
 
   if (conv < 0.0)

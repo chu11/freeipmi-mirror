@@ -1,3 +1,14 @@
+2026-12-29 Albert Chu <chu11@llnl.gov>
+
+	* ipmi-config/ipmi-config-category-sensors-threshold-section.c
+	(_parse_threshold_value): New helper that rejects empty input,
+	trailing garbage, nan and inf.
+	(_decode_value_raw, threshold_validate,
+	threshold_validate_positive, hysteresis_threshold_validate,
+	hysteresis_threshold_validate_positive): Use it.  Previously an
+	empty value or "nan" passed validation and was committed to the
+	BMC as a raw threshold/hysteresis of 0.
+
 2026-10-13 Albert Chu <chu11@llnl.gov>
 
 	* ipmiseld/ipmiseld.c (_ipmiseld_poll_postprocess): Report a
