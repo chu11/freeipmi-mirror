@@ -368,6 +368,13 @@ _ipmipower_args_validate (struct ipmipower_arguments *cmd_args)
       exit (EXIT_FAILURE);
     }
 
+  /* timeouts are passed to poll() as an int */
+  if (cmd_args->common_args.session_timeout > INT_MAX)
+    {
+      fprintf (stderr, "session timeout too large\n");
+      exit (EXIT_FAILURE);
+    }
+
   if (cmd_args->retransmission_wait_timeout > cmd_args->common_args.session_timeout)
     {
       fprintf (stderr, "retransmission wait timeout larger than session timeout\n");

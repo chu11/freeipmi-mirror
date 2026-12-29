@@ -1,5 +1,12 @@
 2026-12-29 Albert Chu <chu11@llnl.gov>
 
+	* ipmipower/ipmipower_argp.c (_ipmipower_args_validate): Reject a
+	session timeout larger than INT_MAX.  It is later stored in an int
+	timeout passed to poll(), where it became negative (an infinite
+	wait) and ipmipower hung on a silent BMC.
+
+2026-12-29 Albert Chu <chu11@llnl.gov>
+
 	* bmc-watchdog/bmc-watchdog-argp.c (cmdline_parse): Require
 	--reset-period to be at least 1 second.  A reset period of 0
 	made the daemon issue Get/Reset Watchdog Timer back to back
